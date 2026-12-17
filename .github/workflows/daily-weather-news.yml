@@ -1,0 +1,38 @@
+﻿name: Daily Weather and News Briefing
+
+on:
+  schedule:
+    # Generated from config/schedule.json: 15:58 Asia/Kolkata = 10:28 UTC.
+    # Update this cron and commit the workflow when the JSON schedule changes.
+    - cron: '28 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Generate and send briefing
+        env:
+          LATITUDE: ${{ vars.LATITUDE }}
+          LONGITUDE: ${{ vars.LONGITUDE }}
+          LOCATION_NAME: ${{ vars.LOCATION_NAME }}
+          NEWS_FEED_INTERNATIONAL: ${{ vars.NEWS_FEED_INTERNATIONAL }}
+          NEWS_FEED_INDIA: ${{ vars.NEWS_FEED_INDIA }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+        run: python main.py --now
